@@ -35,7 +35,6 @@ ENV ATOMIC_STORAGE=sqlite \
     ATOMIC_INTERNAL_PORT=8081 \
     PORT=8080
 
-VOLUME /data
 EXPOSE 8080
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
