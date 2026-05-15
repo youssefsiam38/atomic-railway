@@ -1,0 +1,29 @@
+services:
+  atomic:
+    build: .
+    image: atomic-allinone:latest
+    container_name: atomic
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      # === Required ===
+      # Set this once before first start. Used by the setup wizard to claim
+      # the instance. After claim it can be left as-is or removed.
+      ATOMIC_SETUP_TOKEN: ${ATOMIC_SETUP_TOKEN:?ATOMIC_SETUP_TOKEN must be set — see .env.example}
+
+      # === Optional ===
+      # Public URL of this deployment (https://atomic.example.com). Required
+      # only if you want OAuth / remote-MCP auth to work.
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    volumes:
+      - atomic-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  atomic-data:

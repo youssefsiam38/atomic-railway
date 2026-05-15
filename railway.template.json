@@ -1,0 +1,42 @@
+{
+  "$schema": "https://railway.com/railway.template.schema.json",
+  "name": "Atomic (all-in-one)",
+  "description": "Self-hosted personal knowledge base: atomic-server + web UI + nginx, single container, single /data volume.",
+  "services": [
+    {
+      "name": "atomic",
+      "source": {
+        "repo": "."
+      },
+      "build": {
+        "builder": "DOCKERFILE",
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "healthcheckPath": "/health",
+        "healthcheckTimeout": 30,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "numReplicas": 1
+      },
+      "volumes": [
+        {
+          "name": "atomic-data",
+          "mountPath": "/data"
+        }
+      ],
+      "variables": {
+        "ATOMIC_SETUP_TOKEN": {
+          "description": "Token used to claim the instance from the setup UI on first start. Generate with: openssl rand -base64 24",
+          "isOptional": false,
+          "default": "${{ secret(24) }}"
+        },
+        "PUBLIC_URL": {
+          "description": "Public URL of this deployment. Used for OAuth / remote-MCP discovery. Leave as-is to auto-derive from Railway's public domain.",
+          "isOptional": true,
+          "default": "https://${{ RAILWAY_PUBLIC_DOMAIN }}"
+        }
+      }
+    }
+  ]
+}
